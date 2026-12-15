@@ -1,0 +1,538 @@
+[
+  {
+    "updatedAt": "2026-12-15T08:58:37.082Z",
+    "createdAt": "2026-12-09T23:09:06.899Z",
+    "id": "2skkFKRDf756zgPL",
+    "name": "MPT Daily Shorts - Telegram Approval - YouTube Schedule",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "daysInterval": 3,
+                "triggerAtHour": 15
+              }
+            ]
+          }
+        },
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.2,
+        "position": [
+          256,
+          304
+        ],
+        "id": "schedule-trigger",
+        "name": "Schedule Trigger (Every 3 days 17:00 Egypt)"
+      },
+      {
+        "parameters": {
+          "jsCode": "const pool=[\"أكبر ثقب أسود مكتشف في الكون حتى الآن\", \"كوكب تمطر سماؤه زجاجاً منصهراً بسرعة خارقة\", \"لماذا يبدو لون المريخ أحمر وهل كان فيه حياة؟\", \"كيف يتوقف الزمن تقريباً بجوار الثقب الأسود؟\", \"نجم النيوترون: ملعقة واحدة منه تزن مليار طن\", \"سر البقعة الحمراء العظيمة على كوكب المشتري\", \"ماذا يحدث إذا سقط رائد فضاء داخل ثقب أسود؟\", \"كوكب مصنوع بالكامل من الألماس في مجرتنا\", \"لماذا الفضاء صامت تماماً ولا ينتقل فيه الصوت؟\", \"أبعد صورة التقطها تلسكوب جيمس ويب لأول المجرات\", \"قمر يوروبا التابع للمشتري ومحيطه المائي الخفي\", \"لماذا تدور الكواكب حول الشمس دون أن تسقط فيها؟\", \"انفجار السوبرنوفا: كيف يموت النجم العملاق؟\", \"سر الكوكب التاسع الغامض في حافة مجموعتنا الشمسية\", \"كم يستغرق ضوء الشمس ليصل إلى الأرض ولماذا؟\", \"أقرب نجم إلينا بعد الشمس وكم سنة يحتاج الوصول إليه\", \"كيف تتشكل حلقات زحل الساحرة ومن ماذا تتكون؟\", \"ظاهرة الشفق القطبي وكيف تحمينا الأرض من الرياح الشمسية\", \"كوكب الزهرة: أسخن كوكب رغم أنه ليس الأقرب للشمس\", \"المادة المظلمة: اللغز الذي يشكل معظم الكون\", \"رحلة مسبار فوياجر 1 خارج المجموعة الشمسية\", \"مجرة أندروميدا وهل ستصطدم بمجرتنا يوماً ما؟\", \"قمر تيتان وبحيراته المكونة من الميثان السائل\", \"كيف تولد النجوم داخل السدم الكونية العملاقة؟\"]; const shuffled=pool.sort(()=>Math.random()-0.5).slice(0,2); return shuffled.map((subject,index)=>({json:{subject,video_index:index+1,total_videos:2,scheduled_for_day:Math.floor(index/2)+1,time_slot:index%2===0?'11:00':'20:00'}}));"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          496,
+          304
+        ],
+        "id": "generate-subjects",
+        "name": "Generate 6 Video Subjects"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $env.MPT_API_URL || \"https://YOUR_TUNNEL_URL.trycloudflare.com\" }}/api/v1/videos",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({ video_subject: $json.subject, video_aspect: '9:16', video_concat_mode: 'sequential', match_materials_to_script: false, video_source: 'pixabay', voice_name: 'ar-AE-HamdanNeural', bgm_type: '', bgm_volume: 0.15, subtitle_enabled: true, subtitle_position: 'bottom', font_size: 60, paragraph_number: 1, video_clip_duration: 3, video_language: 'ar' }) }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          752,
+          304
+        ],
+        "id": "create-video-task",
+        "name": "Create Video Task (MPT API)"
+      },
+      {
+        "parameters": {
+          "jsCode": "const taskId = $json.data.task_id;\nconst subject = $('Generate 6 Video Subjects').item.json.subject;\nconst videoIndex = $('Generate 6 Video Subjects').item.json.video_index;\nconst timeSlot = $('Generate 6 Video Subjects').item.json.time_slot;\nconst scheduledDay = $('Generate 6 Video Subjects').item.json.scheduled_for_day;\n\nreturn [{\n  json: {\n    task_id: taskId,\n    subject,\n    video_index: videoIndex,\n    time_slot: timeSlot,\n    scheduled_day: scheduledDay,\n    poll_count: 0\n  }\n}];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1008,
+          304
+        ],
+        "id": "extract-task-id",
+        "name": "Extract Task ID & Context"
+      },
+      {
+        "parameters": {
+          "url": "=={{ $env.MPT_API_URL || \"https://YOUR_TUNNEL_URL.trycloudflare.com\" }}/api/v1/tasks/{{ $('Extract Task ID & Context').item.json.task_id }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          1248,
+          208
+        ],
+        "id": "poll-task-status",
+        "name": "Poll Task Status"
+      },
+      {
+        "parameters": {
+          "jsCode": "const ctx=$('Extract Task ID & Context').item.json; const data=$json.data||$json||{}; const state=data.state; const pollCount=(ctx.poll_count||0)+1; if(state===1&&data.videos&&data.videos.length){return[{json:{...ctx,video_path:data.videos[0],script:data.script||'',completed:true,poll_count:pollCount}}];} if(state===-1){throw new Error('Generation failed: '+(data.error||'Unknown'));} return[{json:{...ctx,state,completed:false,poll_count:pollCount}}];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1504,
+          208
+        ],
+        "id": "check-task-state",
+        "name": "Check Task State"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 1
+            },
+            "conditions": [
+              {
+                "id": "completed-check",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                },
+                "leftValue": "={{ $json.completed }}",
+                "rightValue": true
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2,
+        "position": [
+          1744,
+          208
+        ],
+        "id": "is-task-complete",
+        "name": "Is Task Complete?"
+      },
+      {
+        "parameters": {
+          "amount": 45
+        },
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.2,
+        "position": [
+          1504,
+          400
+        ],
+        "id": "wait-30s",
+        "name": "Wait 30s Before Retry",
+        "webhookId": "9d69942d-3201-46fb-8336-486454d059bc"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $env.MPT_API_URL || \"https://YOUR_TUNNEL_URL.trycloudflare.com\" }}/api/v1/social-metadata",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({ video_subject: $json.subject, video_script: $json.script || '', video_language: 'ar' }) }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          2000,
+          96
+        ],
+        "id": "get-social-metadata",
+        "name": "Get Social Metadata"
+      },
+      {
+        "parameters": {
+          "operation": "sendAndWait",
+          "chatId": "8895553158",
+          "message": "={{ '🎬 *مراجعة فيديو جديد للرفع*\\n\\n📌 *العنوان:* ' + ($json.data?.title || 'غير متوفر') + '\\n\\n📝 *الوصف:* ' + ($json.data?.caption || 'غير متوفر') + '\\n\\n🏷️ *الهاشتاجات:* ' + ($json.data?.hashtags?.join(' ') || 'غير متوفر') + '\\n\\n📹 *الفيديو:* #' + $json.video_index + ' من 6\\n⏰ *الموعد المقترح:* ' + $json.time_slot + ' (اليوم ' + $json.scheduled_day + ')\\n\\n🔗 *مسار الفيديو:* ' + $json.video_path }}",
+          "approvalOptions": {
+            "values": {
+              "approvalType": "double"
+            }
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          2256,
+          96
+        ],
+        "id": "telegram-approval",
+        "name": "Telegram Approval (Send & Wait)",
+        "webhookId": "mpt-approval-{{$json.task_id}}",
+        "credentials": {
+          "telegramApi": {
+            "id": "6bMoWMRZyHe8CdcU",
+            "name": "Telegram account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 1
+            },
+            "conditions": [
+              {
+                "id": "approved-check",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                },
+                "leftValue": "={{ $json.data?.approved === true }}",
+                "rightValue": true
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2,
+        "position": [
+          2496,
+          96
+        ],
+        "id": "check-approval",
+        "name": "User Approved?"
+      },
+      {
+        "parameters": {
+          "resource": "video",
+          "operation": "upload",
+          "title": "={{ ($('Get Social Metadata').item.json.data?.title || $('Check Task State').item.json.subject || 'حقائق مذهلة').slice(0, 95) }}",
+          "regionCode": "EG",
+          "categoryId": "24",
+          "options": {
+            "privacyStatus": "private",
+            "publishAt": "={{ (() => { const now = new Date(); const egyptTime = new Date(now.getTime() + 7200000); const scheduledDay = Number($('Check Task State').item.json.scheduled_for_day || 1); const timeSlot = $('Check Task State').item.json.time_slot || '11:00'; const targetDate = new Date(egyptTime); targetDate.setDate(targetDate.getDate() + scheduledDay); const [h, m] = timeSlot.split(':').map(Number); targetDate.setHours(h, m, 0, 0); return new Date(targetDate.getTime() - 7200000).toISOString(); })() }}"
+          },
+          "description": "={{ ($('Get Social Metadata').item.json.data?.caption || '') + String.fromCharCode(10,10) + ($('Get Social Metadata').item.json.data?.hashtags?.join(' ') || '#Shorts') }}"
+        },
+        "type": "n8n-nodes-base.youTube",
+        "typeVersion": 1,
+        "position": [
+          2752,
+          48
+        ],
+        "id": "youtube-upload",
+        "name": "Upload to YouTube (Scheduled Private)",
+        "credentials": {
+          "youTubeOAuth2Api": {
+            "id": "kNzdEz2fgMUlbHOZ",
+            "name": "YouTube account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "chatId": "8895553158",
+          "text": "={{ '❌ *تم رفض الفيديو*' + '\\n\\n📹 فيديو #' + $json.video_index + ' من 6\\n📌 *العنوان:* ' + ($json.data?.title || 'غير متوفر') }}",
+          "additionalFields": {}
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          2496,
+          256
+        ],
+        "id": "telegram-rejected",
+        "name": "Telegram: Rejected",
+        "webhookId": "918f9a4b-8204-48e0-a12d-eced9663b11e",
+        "credentials": {
+          "telegramApi": {
+            "id": "6bMoWMRZyHe8CdcU",
+            "name": "Telegram account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "chatId": "8895553158",
+          "text": "={{ '⚠️ *فشل توليد الفيديو*' + '\\n\\n📹 فيديو #' + $json.video_index + ' من 6\\n📌 *الموضوع:* ' + $json.subject + '\\n❌ *الخطأ:* ' + ($json.error?.message || 'غير معروف') }}",
+          "additionalFields": {}
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          1744,
+          352
+        ],
+        "id": "telegram-failed",
+        "name": "Telegram: Generation Failed",
+        "webhookId": "f42ef22a-1dd0-4b58-a046-1982595b8220",
+        "credentials": {
+          "telegramApi": {
+            "id": "6bMoWMRZyHe8CdcU",
+            "name": "Telegram account"
+          }
+        }
+      },
+      {
+        "id": "dl-video-binary-01",
+        "name": "Download Video Binary",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          2572,
+          48
+        ],
+        "parameters": {
+          "method": "GET",
+          "url": "={{ '={{ $env.MPT_API_URL || \"https://YOUR_TUNNEL_URL.trycloudflare.com\" }}' + $('Check Task State').item.json.video_path }}",
+          "options": {
+            "response": {
+              "response": {
+                "responseFormat": "file",
+                "outputPropertyName": "data"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Schedule Trigger (Every 3 days 17:00 Egypt)": {
+        "main": [
+          [
+            {
+              "node": "Generate 6 Video Subjects",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Generate 6 Video Subjects": {
+        "main": [
+          [
+            {
+              "node": "Create Video Task (MPT API)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create Video Task (MPT API)": {
+        "main": [
+          [
+            {
+              "node": "Extract Task ID & Context",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Extract Task ID & Context": {
+        "main": [
+          [
+            {
+              "node": "Poll Task Status",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Poll Task Status": {
+        "main": [
+          [
+            {
+              "node": "Check Task State",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Check Task State": {
+        "main": [
+          [
+            {
+              "node": "Is Task Complete?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is Task Complete?": {
+        "main": [
+          [
+            {
+              "node": "Get Social Metadata",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Wait 30s Before Retry",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait 30s Before Retry": {
+        "main": [
+          [
+            {
+              "node": "Poll Task Status",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get Social Metadata": {
+        "main": [
+          [
+            {
+              "node": "Telegram Approval (Send & Wait)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Telegram Approval (Send & Wait)": {
+        "main": [
+          [
+            {
+              "node": "User Approved?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "User Approved?": {
+        "main": [
+          [
+            {
+              "node": "Download Video Binary",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Telegram: Rejected",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Upload to YouTube (Scheduled Private)": {
+        "main": [
+          []
+        ]
+      },
+      "Download Video Binary": {
+        "main": [
+          [
+            {
+              "node": "Upload to YouTube (Scheduled Private)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": {
+      "node:Schedule Trigger": {
+        "recurrenceRules": [
+          null
+        ],
+        "recurrenceRuleSignatures": [
+          "days:3"
+        ]
+      },
+      "node:Schedule Trigger (Every 3 days 17:00 Egypt)": {
+        "recurrenceRules": [
+          null
+        ],
+        "recurrenceRuleSignatures": [
+          "days:3"
+        ]
+      }
+    },
+    "meta": {
+      "aiBuilderAssisted": true,
+      "builderVariant": "mcp",
+      "templateCredsSetupCompleted": true
+    },
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "a67db570-e765-4f8b-8e6b-69fd145cb73c",
+    "activeVersionId": "59862fef-0454-44b7-b89b-14a319411240",
+    "versionCounter": 394,
+    "triggerCount": 1,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-12-09T23:09:06.903Z",
+        "createdAt": "2026-12-09T23:09:06.903Z",
+        "role": "workflow:owner",
+        "workflowId": "2skkFKRDf756zgPL",
+        "projectId": "JBCmqZm2I1lOdJ9w",
+        "project": {
+          "updatedAt": "2026-12-11T07:54:58.546Z",
+          "createdAt": "2026-12-09T22:58:41.883Z",
+          "id": "JBCmqZm2I1lOdJ9w",
+          "name": "Ahmed Awad <ahmdwd090@gmail.com>",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "customTelemetryTags": [],
+          "creatorId": "16f58a5b-9c39-487e-8af8-c8accc428ff7"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": null,
+      "description": null
+    }
+  }
+]
